@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.4.2"
-#define APP_VERNUM  402                 // 0.4.2 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.5.0"
+#define APP_VERNUM  500                 // 0.5.0 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"
@@ -70,18 +70,117 @@ static int g_theme = 0, g_lang = 0;
 
 typedef struct { const wchar_t *name; int gb; } GpuChoice;
 static const GpuChoice kGpus[] = {
-    { L"NVIDIA GeForce RTX 3060",       12 },
-    { L"NVIDIA GeForce RTX 3070",        8 },
-    { L"NVIDIA GeForce RTX 3080",       10 },
-    { L"NVIDIA GeForce RTX 3080 Ti",    12 },
-    { L"NVIDIA GeForce RTX 3090",       24 },
-    { L"NVIDIA GeForce RTX 4060",        8 },
-    { L"NVIDIA GeForce RTX 4070",       12 },
-    { L"NVIDIA GeForce RTX 4080",       16 },
-    { L"NVIDIA GeForce RTX 4090",       24 },
-    { L"NVIDIA RTX A4000",              16 },
-    { L"NVIDIA RTX A5000",              24 },
-    { L"NVIDIA RTX A6000",              48 },
+    { L"NVIDIA GeForce RTX 5090", 32 },
+    { L"NVIDIA GeForce RTX 5080", 16 },
+    { L"NVIDIA GeForce RTX 5070 Ti", 16 },
+    { L"NVIDIA GeForce RTX 5070", 12 },
+    { L"NVIDIA GeForce RTX 5060 Ti 16GB", 16 },
+    { L"NVIDIA GeForce RTX 5060 Ti 8GB", 8 },
+    { L"NVIDIA GeForce RTX 5060", 8 },
+    { L"NVIDIA GeForce RTX 5050", 8 },
+    { L"NVIDIA GeForce RTX 4090 D", 24 },
+    { L"NVIDIA GeForce RTX 4090", 24 },
+    { L"NVIDIA GeForce RTX 4080 SUPER", 16 },
+    { L"NVIDIA GeForce RTX 4080", 16 },
+    { L"NVIDIA GeForce RTX 4070 Ti SUPER", 16 },
+    { L"NVIDIA GeForce RTX 4070 Ti", 12 },
+    { L"NVIDIA GeForce RTX 4070 SUPER", 12 },
+    { L"NVIDIA GeForce RTX 4070", 12 },
+    { L"NVIDIA GeForce RTX 4060 Ti 16GB", 16 },
+    { L"NVIDIA GeForce RTX 4060 Ti 8GB", 8 },
+    { L"NVIDIA GeForce RTX 4060", 8 },
+    { L"NVIDIA GeForce RTX 3090 Ti", 24 },
+    { L"NVIDIA GeForce RTX 3090", 24 },
+    { L"NVIDIA GeForce RTX 3080 Ti", 12 },
+    { L"NVIDIA GeForce RTX 3080 12GB", 12 },
+    { L"NVIDIA GeForce RTX 3080", 10 },
+    { L"NVIDIA GeForce RTX 3070 Ti", 8 },
+    { L"NVIDIA GeForce RTX 3070", 8 },
+    { L"NVIDIA GeForce RTX 3060 Ti", 8 },
+    { L"NVIDIA GeForce RTX 3060", 12 },
+    { L"NVIDIA GeForce RTX 3050 8GB", 8 },
+    { L"NVIDIA GeForce RTX 3050 6GB", 6 },
+    { L"NVIDIA GeForce RTX 2080 Ti", 11 },
+    { L"NVIDIA GeForce RTX 2080 SUPER", 8 },
+    { L"NVIDIA GeForce RTX 2080", 8 },
+    { L"NVIDIA GeForce RTX 2070 SUPER", 8 },
+    { L"NVIDIA GeForce RTX 2070", 8 },
+    { L"NVIDIA GeForce RTX 2060 SUPER", 8 },
+    { L"NVIDIA GeForce RTX 2060", 6 },
+    { L"NVIDIA TITAN RTX", 24 },
+    { L"NVIDIA GeForce GTX 1660 Ti", 6 },
+    { L"NVIDIA GeForce GTX 1660 SUPER", 6 },
+    { L"NVIDIA GeForce GTX 1660", 6 },
+    { L"NVIDIA GeForce GTX 1650 SUPER", 4 },
+    { L"NVIDIA GeForce GTX 1650", 4 },
+    { L"NVIDIA GeForce GTX 1080 Ti", 11 },
+    { L"NVIDIA GeForce GTX 1080", 8 },
+    { L"NVIDIA GeForce GTX 1070 Ti", 8 },
+    { L"NVIDIA GeForce GTX 1070", 8 },
+    { L"NVIDIA GeForce GTX 1060 6GB", 6 },
+    { L"NVIDIA GeForce GTX 1060 3GB", 3 },
+    { L"NVIDIA GeForce GTX 1050 Ti", 4 },
+    { L"NVIDIA GeForce GTX 1050", 2 },
+    { L"NVIDIA TITAN Xp", 12 },
+    { L"NVIDIA TITAN X (Pascal)", 12 },
+    { L"NVIDIA GeForce RTX 5090 Laptop GPU", 24 },
+    { L"NVIDIA GeForce RTX 5080 Laptop GPU", 16 },
+    { L"NVIDIA GeForce RTX 5070 Ti Laptop GPU", 12 },
+    { L"NVIDIA GeForce RTX 5070 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 5060 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 5050 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 4090 Laptop GPU", 16 },
+    { L"NVIDIA GeForce RTX 4080 Laptop GPU", 12 },
+    { L"NVIDIA GeForce RTX 4070 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 4060 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 4050 Laptop GPU", 6 },
+    { L"NVIDIA GeForce RTX 3080 Ti Laptop GPU", 16 },
+    { L"NVIDIA GeForce RTX 3080 Laptop GPU 16GB", 16 },
+    { L"NVIDIA GeForce RTX 3080 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 3070 Ti Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 3070 Laptop GPU", 8 },
+    { L"NVIDIA GeForce RTX 3060 Laptop GPU", 6 },
+    { L"NVIDIA GeForce RTX 3050 Ti Laptop GPU", 4 },
+    { L"NVIDIA GeForce RTX 3050 Laptop GPU", 4 },
+    { L"NVIDIA GeForce RTX 2080 SUPER with Max-Q Design", 8 },
+    { L"NVIDIA GeForce RTX 2080 with Max-Q Design", 8 },
+    { L"NVIDIA GeForce RTX 2070 with Max-Q Design", 8 },
+    { L"NVIDIA GeForce RTX 2060 with Max-Q Design", 6 },
+    { L"NVIDIA GeForce GTX 1660 Ti with Max-Q Design", 6 },
+    { L"NVIDIA GeForce GTX 1650 Ti", 4 },
+    { L"NVIDIA GeForce GTX 1080 with Max-Q Design", 8 },
+    { L"NVIDIA GeForce GTX 1070 with Max-Q Design", 8 },
+    { L"NVIDIA GeForce GTX 1060 with Max-Q Design", 6 },
+    { L"NVIDIA RTX PRO 6000 Blackwell Workstation Edition", 96 },
+    { L"NVIDIA RTX PRO 5000 Blackwell", 48 },
+    { L"NVIDIA RTX PRO 4500 Blackwell", 32 },
+    { L"NVIDIA RTX PRO 4000 Blackwell", 24 },
+    { L"NVIDIA RTX 6000 Ada Generation", 48 },
+    { L"NVIDIA RTX 5000 Ada Generation", 32 },
+    { L"NVIDIA RTX 4500 Ada Generation", 24 },
+    { L"NVIDIA RTX 4000 Ada Generation", 20 },
+    { L"NVIDIA RTX 2000 Ada Generation", 16 },
+    { L"NVIDIA RTX A6000", 48 },
+    { L"NVIDIA RTX A5500", 24 },
+    { L"NVIDIA RTX A5000", 24 },
+    { L"NVIDIA RTX A4500", 20 },
+    { L"NVIDIA RTX A4000", 16 },
+    { L"NVIDIA RTX A2000 12GB", 12 },
+    { L"NVIDIA RTX A2000", 6 },
+    { L"NVIDIA Quadro RTX 8000", 48 },
+    { L"NVIDIA Quadro RTX 6000", 24 },
+    { L"NVIDIA Quadro RTX 5000", 16 },
+    { L"NVIDIA Quadro RTX 4000", 8 },
+    { L"NVIDIA Quadro P6000", 24 },
+    { L"NVIDIA Quadro P5000", 16 },
+    { L"NVIDIA Quadro P4000", 8 },
+    { L"NVIDIA Quadro P2000", 5 },
+    { L"NVIDIA A100 80GB PCIe", 80 },
+    { L"NVIDIA A100-PCIE-40GB", 40 },
+    { L"NVIDIA H100 PCIe", 80 },
+    { L"NVIDIA L40S", 48 },
+    { L"NVIDIA L4", 24 },
+    { L"NVIDIA Tesla T4", 16 },
 };
 #define N_GPUS ((int)(sizeof(kGpus)/sizeof(kGpus[0])))
 #define GPU_CUSTOM_IDX N_GPUS   // one extra "custom" entry appended at runtime
@@ -101,6 +200,8 @@ static void save_settings(void) {
     save_int(L"Theme", g_theme); save_int(L"Lang", g_lang);
     int idx = (int)SendMessageW(g_gpu, CB_GETCURSEL, 0, 0);
     save_int(L"Gpu", idx);
+    if (idx >= 0 && idx < N_GPUS) WritePrivateProfileStringW(L"App", L"GpuName", kGpus[idx].name, g_ini);
+    else WritePrivateProfileStringW(L"App", L"GpuName", L"Custom", g_ini);
     wchar_t b[32];
     GetWindowTextW(g_ram, b, 32); WritePrivateProfileStringW(L"App", L"Ram", b, g_ini);
     GetWindowTextW(g_vram, b, 32); WritePrivateProfileStringW(L"App", L"Vram", b, g_ini);
@@ -384,7 +485,17 @@ static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
 
         for (int i = 0; i < N_GPUS; i++) { wchar_t it[128]; swprintf(it, 128, L"%ls (%d GB)", kGpus[i].name, kGpus[i].gb); SendMessageW(g_gpu, CB_ADDSTRING, 0, (LPARAM)it); }
         SendMessageW(g_gpu, CB_ADDSTRING, 0, (LPARAM)T(S_GPU_CUSTOM));
-        int saved_gpu = GetPrivateProfileIntW(L"App", L"Gpu", 1, g_ini); if (saved_gpu < 0 || saved_gpu > N_GPUS) saved_gpu = 1;
+        int saved_gpu = -1; wchar_t sgn[100]; GetPrivateProfileStringW(L"App", L"GpuName", L"", sgn, 100, g_ini);
+        if (lstrcmpW(sgn, L"Custom") == 0) saved_gpu = N_GPUS;
+        else if (sgn[0]) { for (int i = 0; i < N_GPUS; i++) if (lstrcmpW(sgn, kGpus[i].name) == 0) { saved_gpu = i; break; } }
+        else {   // settings from <= v0.4.x stored a list index into the old 12-entry list
+            static const wchar_t *legacy[] = { L"NVIDIA GeForce RTX 3060", L"NVIDIA GeForce RTX 3070", L"NVIDIA GeForce RTX 3080", L"NVIDIA GeForce RTX 3080 Ti", L"NVIDIA GeForce RTX 3090", L"NVIDIA GeForce RTX 4060", L"NVIDIA GeForce RTX 4070", L"NVIDIA GeForce RTX 4080", L"NVIDIA GeForce RTX 4090", L"NVIDIA RTX A4000", L"NVIDIA RTX A5000", L"NVIDIA RTX A6000" };
+            int li = GetPrivateProfileIntW(L"App", L"Gpu", -1, g_ini);
+            if (li == 12) saved_gpu = N_GPUS;
+            else if (li >= 0 && li < 12) for (int i = 0; i < N_GPUS; i++) if (lstrcmpW(legacy[li], kGpus[i].name) == 0) { saved_gpu = i; break; }
+        }
+        if (saved_gpu < 0) saved_gpu = 0;
+        SendMessageW(g_gpu, CB_SETDROPPEDWIDTH, 520, 0);
         SendMessageW(g_gpu, CB_SETCURSEL, saved_gpu, 0);
         wchar_t sram[16]; GetPrivateProfileStringW(L"App", L"Ram", L"16", sram, 16, g_ini); SetWindowTextW(g_ram, sram);
         wchar_t svram[16]; GetPrivateProfileStringW(L"App", L"Vram", L"8", svram, 16, g_ini); SetWindowTextW(g_vram, svram);
