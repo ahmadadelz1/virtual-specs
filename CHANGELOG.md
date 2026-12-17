@@ -1,7 +1,7 @@
 # Virtual Specs - changelog
 
 ## Unreleased
-- Closing the window now hides Virtual Specs to the system tray instead of exiting. Click the tray icon to restore it; right-click it for "Show Virtual Specs" / "Quit".
+- Closing the window now minimizes Virtual Specs to the taskbar (with a system tray icon) instead of exiting. Click the taskbar button or tray icon to restore it; right-click it for "Show Virtual Specs" / "Quit".
 
 ## 0.4.1
 - Fixed the cramped button row and overlapping status/hint text (wider window, smaller font on the three small buttons).
