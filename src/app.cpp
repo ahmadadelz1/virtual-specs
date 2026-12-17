@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.5.4"
-#define APP_VERNUM  504                 // 0.5.4 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.5.5"
+#define APP_VERNUM  505                 // 0.5.5 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"
@@ -189,6 +189,9 @@ static VS_STATE *g_s; static HMODULE g_dll; static Rem_t g_rem;
 static HWND hMain, g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_langBtn, g_updBtn, g_waBtn, g_creditLbl;
 static HWND g_ramLbl, g_gpuLbl, g_vramLbl, g_titleLbl, g_verLbl;
 static wchar_t g_dir[MAX_PATH], g_ini[MAX_PATH];
+#include "inject.h"
+static wchar_t g_hookPath[MAX_PATH];
+static DWORD WINAPI watch_thread(LPVOID p) { (void)p; watch_loop(g_s, g_hookPath); return 0; }
 static HBRUSH g_bgBrush, g_panelBrush;
 static HFONT  g_fontUI, g_fontBtn, g_fontBold, g_fontSmall;
 
@@ -597,6 +600,14 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
     Inst_t inst = g_dll ? (Inst_t)GetProcAddress(g_dll, "VsInstallHook") : NULL;
     g_rem  = g_dll ? (Rem_t)GetProcAddress(g_dll, "VsRemoveHook") : NULL;
     if (!inst || !inst()) { MessageBoxW(NULL, STR[g_lang][S_EHOOK], APP_TITLE, MB_ICONERROR); return 2; }
+    lstrcpyW(g_hookPath, dll);
+    CreateThread(NULL, 0, watch_thread, NULL, 0, NULL);          // inject new 64-bit processes (console/background helpers)
+    {   // 32-bit helper: window hook + watcher for 32-bit programs (most installers)
+        wchar_t hp[MAX_PATH + 40], hc[MAX_PATH + 64]; wsprintfW(hp, L"%s\\VirtualSpecsHelper32.exe", g_dir);
+        wsprintfW(hc, L"\"%s\" %lu", hp, GetCurrentProcessId());
+        STARTUPINFOW si = {0}; si.cb = sizeof si; PROCESS_INFORMATION pi = {0};
+        if (CreateProcessW(hp, hc, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, g_dir, &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); }
+    }
 
     apply_theme_fonts();
     WNDCLASSW wc = {0}; wc.lpfnWndProc = WP; wc.hInstance = hi; wc.lpszClassName = L"VirtualSpecsWnd";

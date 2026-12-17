@@ -5,11 +5,11 @@ Unicode true
 !define APPEXE    "VirtualSpecs.exe"
 !define TASKNAME  "VirtualSpecs"
 !define COMPANY   "Dr Ahmad Adel"
-!define VERSION   "0.5.4"
+!define VERSION   "0.5.5"
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\${TASKNAME}"
 !define UNEXE     "Uninstall-VirtualSpecs.exe"
 Name "${APPNAME}"
-OutFile "VirtualSpecsSetup-v0.5.4.exe"
+OutFile "VirtualSpecsSetup-v0.5.5.exe"
 InstallDir "$PROGRAMFILES64\Virtual Specs"
 InstallDirRegKey HKLM "Software\${TASKNAME}" "InstallDir"
 RequestExecutionLevel admin
@@ -109,6 +109,7 @@ LangString UNINST_REBOOT ${LANG_KOREAN}     "제거됨. 사용 중인 파일이 
 
 !macro StopAll
   nsExec::ExecToLog 'taskkill /IM "${APPEXE}" /F'
+  nsExec::ExecToLog 'taskkill /IM "VirtualSpecsHelper32.exe" /F'
   Sleep 500
 !macroend
 
@@ -141,6 +142,8 @@ Section "Install"
   SetOutPath "$INSTDIR"
   !insertmacro PUTFILE "${APPEXE}"
   !insertmacro PUTFILE "VirtualSpecsHook64.dll"
+  !insertmacro PUTFILE "VirtualSpecsHook32.dll"
+  !insertmacro PUTFILE "VirtualSpecsHelper32.exe"
   SetOverwrite on
   File "stage\README.txt"
   File "stage\CHANGELOG.txt"
@@ -180,6 +183,7 @@ FunctionEnd
 
 Section "Uninstall"
   nsExec::ExecToLog 'taskkill /IM "${APPEXE}" /F'
+  nsExec::ExecToLog 'taskkill /IM "VirtualSpecsHelper32.exe" /F'
   Sleep 400
   Delete "$DESKTOP\${APPNAME}.lnk"
   Delete "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk"
@@ -188,6 +192,10 @@ Section "Uninstall"
   Delete /REBOOTOK "$INSTDIR\${APPEXE}"
   Delete /REBOOTOK "$INSTDIR\VirtualSpecsHook64.dll"
   Delete /REBOOTOK "$INSTDIR\VirtualSpecsHook64.dll.old"
+  Delete /REBOOTOK "$INSTDIR\VirtualSpecsHook32.dll"
+  Delete /REBOOTOK "$INSTDIR\VirtualSpecsHook32.dll.old"
+  Delete /REBOOTOK "$INSTDIR\VirtualSpecsHelper32.exe"
+  Delete /REBOOTOK "$INSTDIR\VirtualSpecsHelper32.exe.old"
   Delete "$INSTDIR\README.txt"
   Delete "$INSTDIR\CHANGELOG.txt"
   Delete "$INSTDIR\VirtualSpecs.ini"

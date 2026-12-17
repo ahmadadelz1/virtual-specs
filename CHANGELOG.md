@@ -1,5 +1,10 @@
 # Virtual Specs - changelog
 
+## 0.5.5
+- 32-bit support: the scanner's installer (and many others, e.g. NSIS/Inno) is a 32-bit program, which the earlier 64-bit-only hook could not reach. Virtual Specs now ships a 32-bit hook (`VirtualSpecsHook32.dll`) and a small helper (`VirtualSpecsHelper32.exe`, started automatically and closed with the app).
+- New process watcher: programs that start while Virtual Specs is ON (including console/background tools run by installers, in both 32 and 64 bit) get the spoof within a few milliseconds of starting.
+- GPU memory values above 4 GB are now reported correctly to 32-bit programs (capped at 4 GB-1 where the API itself is 32-bit).
+
 ## 0.5.4
 - Installer/launcher coverage: when Virtual Specs is ON, programs started by an app that Virtual Specs already reaches (for example the checker tools an installer or launcher runs) now get the spoof too, including console/background helpers the window hook never reached. 64-bit programs only.
 - Added DXGI coverage: apps that read the GPU's dedicated video memory through DXGI (adapter description) now see the reported VRAM and GPU name for NVIDIA adapters.

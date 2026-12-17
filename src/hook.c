@@ -46,6 +46,7 @@ static int should_skip(const wchar_t *exe) {
     for (int i = 0; kSkip[i]; i++) if (!lstrcmpiW(exe, kSkip[i])) return 1;
     return 0;
 }
+static size_t clampz(ULONGLONG v) { return (v > (ULONGLONG)(size_t)-1) ? (size_t)-1 : (size_t)v; }
 static int on(void) { if (!g_state) return 0; InterlockedIncrement(&g_state->hits); return g_state->enabled != 0; }
 
 static BOOL WINAPI hkPhys(PULONGLONG kb) {
@@ -90,13 +91,13 @@ static int hkNvmlName(void *dev, char *name, unsigned int length) {
 }
 static int hkCuTotal(size_t *b, int d) {
     int r = oCuTotal(b, d);
-    if (r == 0 && b && on() && (ULONGLONG)*b < g_state->vram_bytes) *b = (size_t)g_state->vram_bytes;
+    if (r == 0 && b && on() && (ULONGLONG)*b < g_state->vram_bytes) *b = clampz(g_state->vram_bytes);
     return r;
 }
 static int hkCuInfo(size_t *f, size_t *t) {
     int r = oCuInfo(f, t);
     if (r == 0 && f && t && on() && (ULONGLONG)*t < g_state->vram_bytes) {
-        size_t add = (size_t)(g_state->vram_bytes - *t); *t += add; *f += add;
+        size_t add = clampz(g_state->vram_bytes - *t); *t += add; *f += add;
     }
     return r;
 }
@@ -107,7 +108,8 @@ static int hkCuInfo(size_t *f, size_t *t) {
 // Early-bird style: queue LoadLibraryW as an APC on the child's main thread; it runs before the program's own code.
 static void inject_child(PROCESS_INFORMATION *pi) {
     BOOL wow = FALSE;
-    if (!g_dllpath[0] || !IsWow64Process(pi->hProcess, &wow) || wow) return;   // 32-bit children are not covered
+    BOOL selfwow = FALSE; IsWow64Process(GetCurrentProcess(), &selfwow);
+    if (!g_dllpath[0] || !IsWow64Process(pi->hProcess, &wow) || wow != selfwow) return;   // only same-bitness children; the watcher covers the rest
     SIZE_T bytes = (lstrlenW(g_dllpath) + 1) * sizeof(wchar_t);
     LPVOID mem = VirtualAllocEx(pi->hProcess, NULL, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     if (!mem) return;
@@ -174,7 +176,7 @@ static void fix_desc(unsigned char *d) {
     unsigned vendor = *(unsigned *)(d + 256);                        // DXGI_ADAPTER_DESC*.VendorId
     if (vendor != 0x10DE) return;                                     // NVIDIA adapters only
     SIZE_T *ded = (SIZE_T *)(d + 272);                                // DedicatedVideoMemory
-    if ((ULONGLONG)*ded < g_state->vram_bytes) *ded = (SIZE_T)g_state->vram_bytes;
+    if ((ULONGLONG)*ded < g_state->vram_bytes) *ded = clampz(g_state->vram_bytes);
     if (g_state->gpu_name[0]) { int i = 0; for (; i < 127 && g_state->gpu_name[i]; i++) ((wchar_t *)d)[i] = g_state->gpu_name[i]; ((wchar_t *)d)[i] = 0; }
 }
 #define DESC_HOOK(N) static HRESULT STDMETHODCALLTYPE hkDesc##N(void *s, unsigned char *d) { HRESULT r = oDesc[N](s, d); if (SUCCEEDED(r)) fix_desc(d); return r; }
