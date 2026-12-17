@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.5.0"
-#define APP_VERNUM  500                 // 0.5.0 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.5.1"
+#define APP_VERNUM  501                 // 0.5.1 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"

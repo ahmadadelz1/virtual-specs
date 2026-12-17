@@ -1,5 +1,8 @@
 # Virtual Specs - changelog
 
+## 0.5.1
+- New app, installer and tray icon (transparent background, enlarged artwork).
+
 ## 0.5.0
 - Graphics-card dropdown expanded from 12 to 111 NVIDIA GPUs, each with its VRAM in GB: desktop RTX 50/40/30/20-series, GTX 16/10-series, TITAN, laptop (mobile) RTX 50/40/30/20 and GTX models (e.g. RTX 4090 Laptop GPU 16 GB, RTX 4080 Laptop GPU 12 GB), and workstation/data-center cards (RTX PRO Blackwell, RTX Ada, RTX A, Quadro, A100, H100, L40S, L4, T4). All previous entries and Custom are kept.
 - The dropdown list is wider so long names fit. The selected GPU is now saved by name, so your choice survives future list changes (older saved settings are migrated).
