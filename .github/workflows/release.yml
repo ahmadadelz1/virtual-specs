@@ -1,0 +1,32 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release with installer from dist/
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Virtual Specs ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            **Virtual Specs ${{ github.ref_name }}** - make Windows and NVIDIA report more RAM/VRAM than you have.
+
+            **Install:** download the `.exe` below, run it, accept the admin prompt, Install → Finish.
+            If SmartScreen appears: **More info → Run anyway** (unsigned app, not malware).
+
+            One-liner (PowerShell):
+            ```powershell
+            irm https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/install.ps1 | iex
+            ```
+
+            Developed by Dr Ahmad Adel.
+          files: |
+            dist/*Setup-*.exe
+          fail_on_unmatched_files: true

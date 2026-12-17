@@ -1,0 +1,7 @@
+*.o
+*.obj
+*.exe.old
+*.exe.new
+*.dll.old
+*.dll.new
+stage/
