@@ -1,5 +1,9 @@
 # Virtual Specs - changelog
 
+## 0.5.4
+- Installer/launcher coverage: when Virtual Specs is ON, programs started by an app that Virtual Specs already reaches (for example the checker tools an installer or launcher runs) now get the spoof too, including console/background helpers the window hook never reached. 64-bit programs only.
+- Added DXGI coverage: apps that read the GPU's dedicated video memory through DXGI (adapter description) now see the reported VRAM and GPU name for NVIDIA adapters.
+
 ## 0.5.3
 - New icon with the white background removed and the artwork enlarged to fill the icon.
 - The window title bar and taskbar now show the app icon (previously a generic icon).

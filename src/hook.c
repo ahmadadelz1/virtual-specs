@@ -24,7 +24,8 @@ static CreateProcessW_t    oCreate;
 static VS_STATE *g_state;
 static HINSTANCE g_hinst;
 static HHOOK g_wh;
-static volatile LONG g_inited, g_nvml, g_cuda;
+static volatile LONG g_inited, g_nvml, g_cuda, g_dxgi;
+static wchar_t g_dllpath[MAX_PATH];
 
 static const wchar_t *kSkip[] = {
     L"explorer.exe", L"dwm.exe", L"winlogon.exe", L"wininit.exe", L"csrss.exe",
@@ -100,6 +101,22 @@ static int hkCuInfo(size_t *f, size_t *t) {
     return r;
 }
 
+
+// Inject this DLL into a freshly created (still suspended) 64-bit child so tools launched by an installer/launcher
+// (checkers, helpers - often console/background programs that the global window hook never reaches) see the same values.
+// Early-bird style: queue LoadLibraryW as an APC on the child's main thread; it runs before the program's own code.
+static void inject_child(PROCESS_INFORMATION *pi) {
+    BOOL wow = FALSE;
+    if (!g_dllpath[0] || !IsWow64Process(pi->hProcess, &wow) || wow) return;   // 32-bit children are not covered
+    SIZE_T bytes = (lstrlenW(g_dllpath) + 1) * sizeof(wchar_t);
+    LPVOID mem = VirtualAllocEx(pi->hProcess, NULL, bytes, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    if (!mem) return;
+    FARPROC ll = GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "LoadLibraryW");
+    if (!ll || !WriteProcessMemory(pi->hProcess, mem, g_dllpath, bytes, NULL) ||
+        !QueueUserAPC((PAPCFUNC)ll, pi->hThread, (ULONG_PTR)mem))
+        VirtualFreeEx(pi->hProcess, mem, 0, MEM_RELEASE);
+}
+
 // Apps that ask nvidia-smi for the GPU name / memory get a tiny cmd.exe echo with the fake values instead.
 static BOOL WINAPI hkCreateProcessW(LPCWSTR app, LPWSTR cmd, LPSECURITY_ATTRIBUTES pa, LPSECURITY_ATTRIBUTES ta, BOOL inh,
                                     DWORD fl, LPVOID env, LPCWSTR dir, LPSTARTUPINFOW si, LPPROCESS_INFORMATION pi) {
@@ -135,8 +152,54 @@ static BOOL WINAPI hkCreateProcessW(LPCWSTR app, LPWSTR cmd, LPSECURITY_ATTRIBUT
         wsprintfW(ncmd, L"cmd.exe /d /c echo %s", line);
         return oCreate(exe, ncmd, pa, ta, inh, fl, env, dir, si, pi);
     }
+    if (on()) {
+        PROCESS_INFORMATION lpi; BOOL own = (pi == NULL);
+        if (own) pi = &lpi;
+        BOOL r = oCreate(app, cmd, pa, ta, inh, fl | CREATE_SUSPENDED, env, dir, si, pi);
+        if (!r) return r;
+        inject_child(pi);
+        if (!(fl & CREATE_SUSPENDED)) ResumeThread(pi->hThread);
+        if (own) { CloseHandle(lpi.hThread); CloseHandle(lpi.hProcess); }
+        return r;
+    }
     return oCreate(app, cmd, pa, ta, inh, fl, env, dir, si, pi);
 }
+
+
+// DXGI (many launchers/checkers read "dedicated video memory" from here): patch the adapter GetDesc* methods.
+typedef HRESULT (STDMETHODCALLTYPE *AdapterDesc_t)(void *self, unsigned char *desc);
+static AdapterDesc_t oDesc[4];
+static void fix_desc(unsigned char *d) {
+    if (!d || !on()) return;
+    unsigned vendor = *(unsigned *)(d + 256);                        // DXGI_ADAPTER_DESC*.VendorId
+    if (vendor != 0x10DE) return;                                     // NVIDIA adapters only
+    SIZE_T *ded = (SIZE_T *)(d + 272);                                // DedicatedVideoMemory
+    if ((ULONGLONG)*ded < g_state->vram_bytes) *ded = (SIZE_T)g_state->vram_bytes;
+    if (g_state->gpu_name[0]) { int i = 0; for (; i < 127 && g_state->gpu_name[i]; i++) ((wchar_t *)d)[i] = g_state->gpu_name[i]; ((wchar_t *)d)[i] = 0; }
+}
+#define DESC_HOOK(N) static HRESULT STDMETHODCALLTYPE hkDesc##N(void *s, unsigned char *d) { HRESULT r = oDesc[N](s, d); if (SUCCEEDED(r)) fix_desc(d); return r; }
+DESC_HOOK(0) DESC_HOOK(1) DESC_HOOK(2) DESC_HOOK(3)
+typedef HRESULT (WINAPI *CreateFactory_t)(REFIID, void **);
+typedef HRESULT (WINAPI *CreateFactory2_t)(UINT, REFIID, void **);
+static CreateFactory_t oCF, oCF1; static CreateFactory2_t oCF2;
+static volatile LONG g_descPatched;
+static void patch_adapter_vtable(void *factory) {
+    if (!factory || InterlockedExchange(&g_descPatched, 1)) return;
+    typedef HRESULT (STDMETHODCALLTYPE *Enum_t)(void *, UINT, void **);
+    typedef ULONG (STDMETHODCALLTYPE *Rel_t)(void *);
+    void **fvt = *(void ***)factory;
+    void *ad = NULL;
+    if (((Enum_t)fvt[7])(factory, 0, &ad) != S_OK || !ad) { InterlockedExchange(&g_descPatched, 0); return; }   // IDXGIFactory::EnumAdapters
+    void **vt = *(void ***)ad;
+    static const int slots[4] = { 8, 10, 11, 12 };                    // GetDesc, GetDesc1, GetDesc2, GetDesc3
+    static LPVOID hk[4] = { (LPVOID)hkDesc0, (LPVOID)hkDesc1, (LPVOID)hkDesc2, (LPVOID)hkDesc3 };
+    for (int i = 0; i < 4; i++) MH_CreateHook(vt[slots[i]], hk[i], (LPVOID *)&oDesc[i]);
+    MH_EnableHook(MH_ALL_HOOKS);
+    ((Rel_t)vt[2])(ad);
+}
+static HRESULT WINAPI hkCF(REFIID i, void **o)  { HRESULT r = oCF(i, o);  if (SUCCEEDED(r) && o && *o) patch_adapter_vtable(*o); return r; }
+static HRESULT WINAPI hkCF1(REFIID i, void **o) { HRESULT r = oCF1(i, o); if (SUCCEEDED(r) && o && *o) patch_adapter_vtable(*o); return r; }
+static HRESULT WINAPI hkCF2(UINT f, REFIID i, void **o) { HRESULT r = oCF2(f, i, o); if (SUCCEEDED(r) && o && *o) patch_adapter_vtable(*o); return r; }
 
 // GPU libraries load late, so retry for a while.
 static void try_gpu_hooks(void) {
@@ -144,6 +207,12 @@ static void try_gpu_hooks(void) {
         int ok1 = MH_CreateHookApi(L"nvml", "nvmlDeviceGetMemoryInfo", (LPVOID)hkNvml, (LPVOID *)&oNvml) == MH_OK;
         int ok2 = MH_CreateHookApi(L"nvml", "nvmlDeviceGetName", (LPVOID)hkNvmlName, (LPVOID *)&oNvmlName) == MH_OK;
         if ((ok1 || ok2) && MH_EnableHook(MH_ALL_HOOKS) == MH_OK) g_nvml = 1;
+    }
+    if (!g_dxgi && GetModuleHandleW(L"dxgi.dll")) {
+        MH_CreateHookApi(L"dxgi", "CreateDXGIFactory", (LPVOID)hkCF, (LPVOID *)&oCF);
+        MH_CreateHookApi(L"dxgi", "CreateDXGIFactory1", (LPVOID)hkCF1, (LPVOID *)&oCF1);
+        MH_CreateHookApi(L"dxgi", "CreateDXGIFactory2", (LPVOID)hkCF2, (LPVOID *)&oCF2);
+        MH_EnableHook(MH_ALL_HOOKS); g_dxgi = 1;
     }
     if (!g_cuda && GetModuleHandleW(L"nvcuda.dll")) {
         MH_CreateHookApi(L"nvcuda", "cuDeviceTotalMem_v2", (LPVOID)hkCuTotal, (LPVOID *)&oCuTotal);
@@ -168,7 +237,7 @@ static DWORD WINAPI init_thread(LPVOID p) {
     if (MH_CreateHookApi(L"kernelbase", "CreateProcessW", (LPVOID)hkCreateProcessW, (LPVOID *)&oCreate) != MH_OK)
         MH_CreateHookApi(L"kernel32", "CreateProcessW", (LPVOID)hkCreateProcessW, (LPVOID *)&oCreate);
     MH_EnableHook(MH_ALL_HOOKS);
-    for (int i = 0; i < 240 && !(g_nvml && g_cuda); i++) { try_gpu_hooks(); Sleep(500); }
+    for (int i = 0; i < 240 && !(g_nvml && g_cuda && g_dxgi); i++) { try_gpu_hooks(); Sleep(500); }
     return 0;
 }
 
@@ -179,7 +248,7 @@ __declspec(dllexport) void VsRemoveHook(void) { if (g_wh) { UnhookWindowsHookEx(
 BOOL WINAPI DllMain(HINSTANCE h, DWORD reason, LPVOID r) {
     (void)r;
     if (reason == DLL_PROCESS_ATTACH) {
-        g_hinst = h; DisableThreadLibraryCalls(h);
+        g_hinst = h; DisableThreadLibraryCalls(h); GetModuleFileNameW(h, g_dllpath, MAX_PATH);
         HMODULE self = NULL;
         GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_PIN | GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCWSTR)&DllMain, &self);
         HANDLE t = CreateThread(NULL, 0, init_thread, NULL, 0, NULL);
