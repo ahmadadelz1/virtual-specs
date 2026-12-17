@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.5.2"
-#define APP_VERNUM  502                 // 0.5.2 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.5.3"
+#define APP_VERNUM  503                 // 0.5.3 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"
@@ -601,12 +601,15 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
     apply_theme_fonts();
     WNDCLASSW wc = {0}; wc.lpfnWndProc = WP; wc.hInstance = hi; wc.lpszClassName = L"VirtualSpecsWnd";
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW); wc.hbrBackground = NULL;
+    wc.hIcon = (HICON)LoadImageW(hi, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR);
     RegisterClassW(&wc);
     g_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     DWORD ex = LANG_RTL[g_lang] ? WS_EX_LAYOUTRTL : 0;
     HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
                               CW_USEDEFAULT, CW_USEDEFAULT, 392, 456, NULL, NULL, hi, NULL);
     hMain = h;
+    SendMessageW(h, WM_SETICON, ICON_BIG,   (LPARAM)LoadImageW(hi, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXICON),   GetSystemMetrics(SM_CYICON),   LR_DEFAULTCOLOR));
+    SendMessageW(h, WM_SETICON, ICON_SMALL, (LPARAM)LoadImageW(hi, MAKEINTRESOURCEW(1), IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
     ShowWindow(h, show);
 
     CreateThread(NULL, 0, update_thread, (LPVOID)(UINT_PTR)FALSE, 0, NULL); // silent background check
