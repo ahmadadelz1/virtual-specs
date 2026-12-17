@@ -1,5 +1,9 @@
 # Virtual Specs - changelog
 
+## 0.4.1
+- Fixed the cramped button row and overlapping status/hint text (wider window, smaller font on the three small buttons).
+- The GPU name and VRAM now also reach apps that read them through `nvidia-smi` (the 3D scanner launcher does).
+
 ## v0.4.0 (2026-12-17)
 - Themes button: 4 switchable themes (Flat default, Neubrutalism, Brutalist, Material), saved
   and restored on next launch.

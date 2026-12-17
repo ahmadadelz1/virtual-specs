@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.4.0"
-#define APP_VERNUM  400                 // 0.4.0 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.4.1"
+#define APP_VERNUM  401                 // 0.4.1 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"
@@ -88,7 +88,7 @@ static HWND hMain, g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_l
 static HWND g_ramLbl, g_gpuLbl, g_vramLbl, g_titleLbl;
 static wchar_t g_dir[MAX_PATH], g_ini[MAX_PATH];
 static HBRUSH g_bgBrush, g_panelBrush;
-static HFONT  g_fontUI, g_fontBtn, g_fontBold;
+static HFONT  g_fontUI, g_fontBtn, g_fontBold, g_fontSmall;
 
 // =====================================================================================
 // settings persistence (simple INI next to the exe, like the charger app)
@@ -236,9 +236,11 @@ static void apply_theme_fonts(void) {
     if (g_fontUI) DeleteObject(g_fontUI);
     if (g_fontBtn) DeleteObject(g_fontBtn);
     if (g_fontBold) DeleteObject(g_fontBold);
+    if (g_fontSmall) DeleteObject(g_fontSmall);
     const wchar_t *fam = LANG_FONT[g_lang] ? LANG_FONT[g_lang] : TH.font;
     g_fontUI   = CreateFontW(-15, 0,0,0, FW_NORMAL, FALSE,FALSE,FALSE, DEFAULT_CHARSET, 0,0,CLEARTYPE_QUALITY, 0, fam);
     g_fontBtn  = CreateFontW(-15, 0,0,0, TH.bold?FW_BOLD:FW_SEMIBOLD, FALSE,FALSE,FALSE, DEFAULT_CHARSET, 0,0,CLEARTYPE_QUALITY, 0, fam);
+    g_fontSmall = CreateFontW(-13, 0,0,0, FW_SEMIBOLD, FALSE,FALSE,FALSE, DEFAULT_CHARSET, 0,0,CLEARTYPE_QUALITY, 0, fam);
     g_fontBold = CreateFontW(-16, 0,0,0, FW_BOLD, FALSE,FALSE,FALSE, DEFAULT_CHARSET, 0,0,CLEARTYPE_QUALITY, 0, fam);
     if (g_bgBrush) DeleteObject(g_bgBrush);
     if (g_panelBrush) DeleteObject(g_panelBrush);
@@ -327,26 +329,26 @@ static void apply_specs(void) {
 static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
     switch (m) {
     case WM_CREATE: {
-        g_titleLbl = CreateWindowW(L"STATIC", L"Virtual Specs", WS_CHILD|WS_VISIBLE, 14,12,260,24, h,0,0,0);
+        g_titleLbl = CreateWindowW(L"STATIC", L"Virtual Specs", WS_CHILD|WS_VISIBLE, 16,12,300,24, h,0,0,0);
 
-        g_ramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,46,190,20, h,0,0,0);
-        g_ram = CreateWindowW(L"EDIT", L"16", WS_CHILD|WS_VISIBLE|WS_BORDER, 210,44,60,22, h,(HMENU)ID_RAM,0,0);
+        g_ramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 16,48,240,20, h,0,0,0);
+        g_ram = CreateWindowW(L"EDIT", L"16", WS_CHILD|WS_VISIBLE|WS_BORDER, 270,46,70,24, h,(HMENU)ID_RAM,0,0);
 
-        g_gpuLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,78,250,20, h,0,0,0);
-        g_gpu = CreateWindowW(L"COMBOBOX", L"", WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST|WS_VSCROLL, 14,100,276,220, h,(HMENU)ID_GPU,0,0);
+        g_gpuLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 16,82,320,20, h,0,0,0);
+        g_gpu = CreateWindowW(L"COMBOBOX", L"", WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST|WS_VSCROLL, 16,104,344,220, h,(HMENU)ID_GPU,0,0);
 
-        g_vramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,132,190,20, h,0,0,0);
-        g_vram = CreateWindowW(L"EDIT", L"12", WS_CHILD|WS_VISIBLE|WS_BORDER, 210,130,60,22, h,(HMENU)ID_VRAM,0,0);
+        g_vramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 16,142,240,20, h,0,0,0);
+        g_vram = CreateWindowW(L"EDIT", L"12", WS_CHILD|WS_VISIBLE|WS_BORDER, 270,140,70,24, h,(HMENU)ID_VRAM,0,0);
 
-        g_btn = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 14,164,276,32, h,(HMENU)ID_TOG,0,0);
-        g_stat = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,202,286,20, h,0,0,0);
-        g_hint = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,222,286,34, h,0,0,0);
+        g_btn = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 16,178,344,36, h,(HMENU)ID_TOG,0,0);
+        g_stat = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 16,222,344,22, h,0,0,0);
+        g_hint = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 16,246,344,40, h,0,0,0);
 
-        g_themesBtn = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 14,262,88,28, h,(HMENU)ID_THEMES,0,0);
-        g_langBtn   = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 106,262,88,28, h,(HMENU)ID_LANG,0,0);
-        g_updBtn    = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 198,262,92,28, h,(HMENU)ID_UPD,0,0);
-        g_waBtn     = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 14,296,276,28, h,(HMENU)ID_WA,0,0);
-        g_creditLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE|SS_NOTIFY, 14,332,286,18, h,(HMENU)ID_CREDIT,0,0);
+        g_themesBtn = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 16,294,108,32, h,(HMENU)ID_THEMES,0,0);
+        g_langBtn   = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 130,294,108,32, h,(HMENU)ID_LANG,0,0);
+        g_updBtn    = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 244,294,116,32, h,(HMENU)ID_UPD,0,0);
+        g_waBtn     = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 16,334,344,32, h,(HMENU)ID_WA,0,0);
+        g_creditLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE|SS_NOTIFY, 16,378,344,20, h,(HMENU)ID_CREDIT,0,0);
 
         for (int i = 0; i < N_GPUS; i++) { wchar_t it[128]; swprintf(it, 128, L"%ls (%d GB)", kGpus[i].name, kGpus[i].gb); SendMessageW(g_gpu, CB_ADDSTRING, 0, (LPARAM)it); }
         SendMessageW(g_gpu, CB_ADDSTRING, 0, (LPARAM)T(S_GPU_CUSTOM));
@@ -377,8 +379,10 @@ static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
             SelectObject(di->hDC, nullBr); SelectObject(di->hDC, old); DeleteObject(pen);
         }
         SetBkMode(di->hDC, TRANSPARENT); SetTextColor(di->hDC, fg);
-        SelectObject(di->hDC, g_fontBtn);
-        DrawTextW(di->hDC, txt, -1, &di->rcItem, DT_CENTER|DT_VCENTER|DT_SINGLELINE);
+        BOOL small = di->CtlID == ID_THEMES || di->CtlID == ID_LANG || di->CtlID == ID_UPD;
+        SelectObject(di->hDC, small ? g_fontSmall : g_fontBtn);
+        RECT tr = di->rcItem; InflateRect(&tr, -6, 0);
+        DrawTextW(di->hDC, txt, -1, &tr, DT_CENTER|DT_VCENTER|DT_SINGLELINE|DT_END_ELLIPSIS);
         return TRUE; }
     case WM_CTLCOLORSTATIC: {
         HDC dc = (HDC)w; HWND ctl = (HWND)l;
@@ -422,6 +426,15 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
 
     HANDLE mapf = CreateFileMappingW(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE, 0, sizeof(VS_STATE), VS_MAPPING_NAME);
     g_s = (VS_STATE *)MapViewOfFile(mapf, FILE_MAP_ALL_ACCESS, 0, 0, sizeof(VS_STATE));
+    if (g_s) {
+        HMODULE nv = LoadLibraryW(L"nvml.dll");
+        if (nv) {
+            typedef int (*I_t)(void); typedef int (*D_t)(char *, unsigned);
+            I_t ini = (I_t)GetProcAddress(nv, "nvmlInit_v2"); D_t drv = (D_t)GetProcAddress(nv, "nvmlSystemGetDriverVersion");
+            char buf[64] = {0};
+            if (ini && drv && ini() == 0 && drv(buf, 64) == 0) MultiByteToWideChar(CP_ACP, 0, buf, -1, g_s->driver, 32);
+        }
+    }
     if (!g_s) { MessageBoxW(NULL, STR[g_lang][S_ESTATE], APP_TITLE, MB_ICONERROR); return 1; }
     g_s->ram_bytes = 16ULL << 30; g_s->vram_bytes = 8ULL << 30; g_s->enabled = 0;
 
@@ -437,7 +450,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
     RegisterClassW(&wc);
     DWORD ex = LANG_RTL[g_lang] ? WS_EX_LAYOUTRTL : 0;
     HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
-                              CW_USEDEFAULT, CW_USEDEFAULT, 322, 420, NULL, NULL, hi, NULL);
+                              CW_USEDEFAULT, CW_USEDEFAULT, 392, 456, NULL, NULL, hi, NULL);
     hMain = h;
     ShowWindow(h, show);
 
