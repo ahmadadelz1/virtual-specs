@@ -88,7 +88,7 @@ static const GpuChoice kGpus[] = {
 
 static VS_STATE *g_s; static HMODULE g_dll; static Rem_t g_rem;
 static HWND hMain, g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_langBtn, g_updBtn, g_waBtn, g_creditLbl;
-static HWND g_ramLbl, g_gpuLbl, g_vramLbl, g_titleLbl;
+static HWND g_ramLbl, g_gpuLbl, g_vramLbl, g_titleLbl, g_verLbl;
 static wchar_t g_dir[MAX_PATH], g_ini[MAX_PATH];
 static HBRUSH g_bgBrush, g_panelBrush;
 static HFONT  g_fontUI, g_fontBtn, g_fontBold, g_fontSmall;
@@ -340,6 +340,7 @@ static void relayout_texts(void) {
     HWND all[] = { g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_langBtn, g_updBtn, g_waBtn, g_creditLbl, g_ramLbl, g_gpuLbl, g_vramLbl };
     for (HWND c : all) SendMessageW(c, WM_SETFONT, (WPARAM)(c==g_btn||c==g_themesBtn||c==g_langBtn||c==g_updBtn||c==g_waBtn ? g_fontBtn : g_fontUI), TRUE);
     SendMessageW(g_titleLbl, WM_SETFONT, (WPARAM)g_fontBold, TRUE);
+    SendMessageW(g_verLbl, WM_SETFONT, (WPARAM)g_fontSmall, TRUE);
     refresh_status();
 }
 static void on_gpu_pick(void) {
@@ -359,7 +360,8 @@ static void apply_specs(void) {
 static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
     switch (m) {
     case WM_CREATE: {
-        g_titleLbl = CreateWindowW(L"STATIC", L"Virtual Specs", WS_CHILD|WS_VISIBLE, 16,12,300,24, h,0,0,0);
+        g_titleLbl = CreateWindowW(L"STATIC", L"Virtual Specs", WS_CHILD|WS_VISIBLE, 16,12,240,24, h,0,0,0);
+        g_verLbl = CreateWindowW(L"STATIC", L"v" APP_VERSTR, WS_CHILD|WS_VISIBLE|SS_RIGHT, 280,16,80,20, h,0,0,0);
 
         g_ramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 16,48,240,20, h,0,0,0);
         g_ram = CreateWindowW(L"EDIT", L"16", WS_CHILD|WS_VISIBLE|WS_BORDER, 270,46,70,24, h,(HMENU)ID_RAM,0,0);
@@ -417,7 +419,7 @@ static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
     case WM_CTLCOLORSTATIC: {
         HDC dc = (HDC)w; HWND ctl = (HWND)l;
         SetBkMode(dc, TRANSPARENT);
-        SetTextColor(dc, ctl == g_creditLbl ? TH.linkCol : (ctl == g_hint ? TH.textMuted : TH.textMain));
+        SetTextColor(dc, ctl == g_creditLbl ? TH.linkCol : ((ctl == g_hint || ctl == g_verLbl) ? TH.textMuted : TH.textMain));
         return (LRESULT)g_bgBrush; }
     case WM_CTLCOLOREDIT: case WM_CTLCOLORLISTBOX: {
         HDC dc = (HDC)w; SetBkMode(dc, OPAQUE); SetBkColor(dc, TH.panel); SetTextColor(dc, TH.textMain);
@@ -491,7 +493,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
     RegisterClassW(&wc);
     g_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     DWORD ex = LANG_RTL[g_lang] ? WS_EX_LAYOUTRTL : 0;
-    HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE L" v" APP_VERSTR, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
+    HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
                               CW_USEDEFAULT, CW_USEDEFAULT, 392, 456, NULL, NULL, hi, NULL);
     hMain = h;
     ShowWindow(h, show);

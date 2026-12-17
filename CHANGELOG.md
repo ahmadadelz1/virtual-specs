@@ -1,7 +1,7 @@
 # Virtual Specs - changelog
 
 ## 0.4.2
-- The window title now shows the version number.
+- The version number (e.g. v0.4.2) is shown small at the top-right of the window.
 - Closing the window now minimizes Virtual Specs to the taskbar (with a system tray icon) instead of exiting. Click the taskbar button or tray icon to restore it; right-click it for "Show Virtual Specs" / "Quit".
 
 ## 0.4.1
