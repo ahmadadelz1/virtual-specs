@@ -1,5 +1,8 @@
 # Virtual Specs - changelog
 
+## 0.5.2
+- Closing the window (X / Alt+F4) now hides Virtual Specs to the system tray only and removes it from the taskbar. Click the tray icon to bring it back; right-click it for "Show Virtual Specs" / "Quit".
+
 ## 0.5.1
 - New app, installer and tray icon (transparent background, enlarged artwork).
 

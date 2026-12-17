@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.5.1"
-#define APP_VERNUM  501                 // 0.5.1 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.5.2"
+#define APP_VERNUM  502                 // 0.5.2 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"
@@ -400,7 +400,7 @@ static void tray_add(HWND h) {
     g_trayAdded = Shell_NotifyIconW(NIM_ADD, &g_nid);
 }
 static void tray_remove(void) { if (g_trayAdded) { Shell_NotifyIconW(NIM_DELETE, &g_nid); g_trayAdded = FALSE; } }
-static void tray_restore(HWND h) { ShowWindow(h, SW_RESTORE); SetForegroundWindow(h); }
+static void tray_restore(HWND h) { ShowWindow(h, SW_SHOW); ShowWindow(h, SW_RESTORE); SetForegroundWindow(h); }
 static void tray_menu(HWND h) {
     HMENU m = CreatePopupMenu();
     AppendMenuW(m, MF_STRING, IM_TRAY_SHOW, L"Show Virtual Specs");
@@ -551,9 +551,9 @@ static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
         else if (LOWORD(w) >= IM_LANG0 && LOWORD(w) < IM_LANG0+NLANG) set_lang(LOWORD(w)-IM_LANG0);
         return 0;
     case WM_TIMER: refresh_status(); return 0;
-    case WM_CLOSE: // X button / Alt+F4: minimize (taskbar + tray icon) instead of exiting (quit via the tray menu)
+    case WM_CLOSE: // X button / Alt+F4: hide to the tray (no taskbar button) instead of exiting (quit via the tray menu)
         if (!g_trayAdded) tray_add(h);
-        if (g_trayAdded) { save_settings(); ShowWindow(h, SW_MINIMIZE); return 0; } // stays on the taskbar; tray icon restores/quits
+        if (g_trayAdded) { save_settings(); ShowWindow(h, SW_HIDE); return 0; } // hidden: tray icon only, gone from the taskbar; tray icon restores/quits
         break; // tray unavailable: fall through to a normal close so the app is never unreachable
     case WM_TRAY:
         if (l == WM_LBUTTONUP || l == WM_LBUTTONDBLCLK) tray_restore(h);

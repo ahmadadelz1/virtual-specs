@@ -5,11 +5,11 @@ Unicode true
 !define APPEXE    "VirtualSpecs.exe"
 !define TASKNAME  "VirtualSpecs"
 !define COMPANY   "Dr Ahmad Adel"
-!define VERSION   "0.5.1"
+!define VERSION   "0.5.2"
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\${TASKNAME}"
 !define UNEXE     "Uninstall-VirtualSpecs.exe"
 Name "${APPNAME}"
-OutFile "VirtualSpecsSetup-v0.5.1.exe"
+OutFile "VirtualSpecsSetup-v0.5.2.exe"
 InstallDir "$PROGRAMFILES64\Virtual Specs"
 InstallDirRegKey HKLM "Software\${TASKNAME}" "InstallDir"
 RequestExecutionLevel admin
