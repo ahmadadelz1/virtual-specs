@@ -85,6 +85,7 @@ static const GpuChoice kGpus[] = {
 
 static VS_STATE *g_s; static HMODULE g_dll; static Rem_t g_rem;
 static HWND hMain, g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_langBtn, g_updBtn, g_waBtn, g_creditLbl;
+static HWND g_ramLbl, g_gpuLbl, g_vramLbl, g_titleLbl;
 static wchar_t g_dir[MAX_PATH], g_ini[MAX_PATH];
 static HBRUSH g_bgBrush, g_panelBrush;
 static HFONT  g_fontUI, g_fontBtn, g_fontBold;
@@ -290,6 +291,9 @@ static void refresh_status(void) {
     SetWindowTextW(g_btn, g_s->enabled ? T(S_TOG_OFF) : T(S_TOG_ON));
 }
 static void relayout_texts(void) {
+    SetWindowTextW(g_ramLbl, T(S_RAM_LABEL));
+    SetWindowTextW(g_gpuLbl, T(S_GPU_LABEL));
+    SetWindowTextW(g_vramLbl, T(S_VRAM_LABEL));
     SetWindowTextW(g_themesBtn, T(S_THEMES));
     SetWindowTextW(g_langBtn, T(S_LANGUAGE));
     SetWindowTextW(g_updBtn, T(S_CHECKUPD));
@@ -301,8 +305,9 @@ static void relayout_texts(void) {
     for (int i = 0; i < N_GPUS; i++) { wchar_t it[128]; swprintf(it, 128, L"%ls (%d GB)", kGpus[i].name, kGpus[i].gb); SendMessageW(g_gpu, CB_ADDSTRING, 0, (LPARAM)it); }
     SendMessageW(g_gpu, CB_ADDSTRING, 0, (LPARAM)T(S_GPU_CUSTOM));
     SendMessageW(g_gpu, CB_SETCURSEL, idx < 0 ? 0 : idx, 0);
-    HWND all[] = { g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_langBtn, g_updBtn, g_waBtn, g_creditLbl };
+    HWND all[] = { g_ram, g_vram, g_btn, g_stat, g_hint, g_gpu, g_themesBtn, g_langBtn, g_updBtn, g_waBtn, g_creditLbl, g_ramLbl, g_gpuLbl, g_vramLbl };
     for (HWND c : all) SendMessageW(c, WM_SETFONT, (WPARAM)(c==g_btn||c==g_themesBtn||c==g_langBtn||c==g_updBtn||c==g_waBtn ? g_fontBtn : g_fontUI), TRUE);
+    SendMessageW(g_titleLbl, WM_SETFONT, (WPARAM)g_fontBold, TRUE);
     refresh_status();
 }
 static void on_gpu_pick(void) {
@@ -322,20 +327,15 @@ static void apply_specs(void) {
 static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
     switch (m) {
     case WM_CREATE: {
-        HWND c;
-        c = CreateWindowW(L"STATIC", L"Virtual Specs", WS_CHILD|WS_VISIBLE, 14,12,260,24, h,0,0,0);
-        SendMessageW(c, WM_SETFONT, (WPARAM)g_fontBold, TRUE);
+        g_titleLbl = CreateWindowW(L"STATIC", L"Virtual Specs", WS_CHILD|WS_VISIBLE, 14,12,260,24, h,0,0,0);
 
-        CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,46,190,20, h,(HMENU)200,0,0); // RAM label (set in relayout via id lookup not needed; use static text directly below)
-        HWND ramLbl = GetDlgItem(h,200); SetWindowTextW(ramLbl, T(S_RAM_LABEL));
+        g_ramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,46,190,20, h,0,0,0);
         g_ram = CreateWindowW(L"EDIT", L"16", WS_CHILD|WS_VISIBLE|WS_BORDER, 210,44,60,22, h,(HMENU)ID_RAM,0,0);
 
-        CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,78,250,20, h,(HMENU)201,0,0);
-        SetWindowTextW(GetDlgItem(h,201), T(S_GPU_LABEL));
+        g_gpuLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,78,250,20, h,0,0,0);
         g_gpu = CreateWindowW(L"COMBOBOX", L"", WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST|WS_VSCROLL, 14,100,276,220, h,(HMENU)ID_GPU,0,0);
 
-        CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,132,190,20, h,(HMENU)202,0,0);
-        SetWindowTextW(GetDlgItem(h,202), T(S_VRAM_LABEL));
+        g_vramLbl = CreateWindowW(L"STATIC", L"", WS_CHILD|WS_VISIBLE, 14,132,190,20, h,0,0,0);
         g_vram = CreateWindowW(L"EDIT", L"12", WS_CHILD|WS_VISIBLE|WS_BORDER, 210,130,60,22, h,(HMENU)ID_VRAM,0,0);
 
         g_btn = CreateWindowW(L"BUTTON", L"", WS_CHILD|WS_VISIBLE|BS_OWNERDRAW, 14,164,276,32, h,(HMENU)ID_TOG,0,0);
