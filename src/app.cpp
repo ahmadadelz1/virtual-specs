@@ -12,8 +12,8 @@
 #include "i18n.h"
 
 #define APP_TITLE   L"Virtual Specs"
-#define APP_VERSTR  L"0.4.1"
-#define APP_VERNUM  401                 // 0.4.1 -> major*10000+minor*100+patch
+#define APP_VERSTR  L"0.4.2"
+#define APP_VERNUM  402                 // 0.4.2 -> major*10000+minor*100+patch
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
 #define MANIFEST_URL_DEFAULT L"https://raw.githubusercontent.com/ahmadadelz1/virtual-specs/main/version.json"
@@ -491,7 +491,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
     RegisterClassW(&wc);
     g_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     DWORD ex = LANG_RTL[g_lang] ? WS_EX_LAYOUTRTL : 0;
-    HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
+    HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE L" v" APP_VERSTR, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
                               CW_USEDEFAULT, CW_USEDEFAULT, 392, 456, NULL, NULL, hi, NULL);
     hMain = h;
     ShowWindow(h, show);
