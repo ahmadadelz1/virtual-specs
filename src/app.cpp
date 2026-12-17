@@ -62,6 +62,9 @@ static int g_theme = 0, g_lang = 0;
 #define ID_UPD    107
 #define ID_WA     108
 #define ID_CREDIT 109
+#define WM_TRAY   (WM_APP + 1)
+#define IM_TRAY_SHOW 3200
+#define IM_TRAY_QUIT 3201
 #define IM_THEME0 3000
 #define IM_LANG0  3100
 
@@ -283,6 +286,33 @@ static void show_lang_menu(HWND btn) {
 }
 
 // =====================================================================================
+// system tray: closing the window hides it to the tray; the tray menu restores or quits
+// =====================================================================================
+static NOTIFYICONDATAW g_nid; static BOOL g_trayAdded; static UINT g_wmTaskbarCreated;
+static void tray_add(HWND h) {
+    ZeroMemory(&g_nid, sizeof g_nid);
+    g_nid.cbSize = sizeof g_nid; g_nid.hWnd = h; g_nid.uID = 1;
+    g_nid.uFlags = NIF_ICON|NIF_MESSAGE|NIF_TIP; g_nid.uCallbackMessage = WM_TRAY;
+    g_nid.hIcon = LoadIconW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(1));
+    if (!g_nid.hIcon) g_nid.hIcon = LoadIconW(NULL, IDI_APPLICATION);
+    lstrcpynW(g_nid.szTip, APP_TITLE, 128);
+    g_trayAdded = Shell_NotifyIconW(NIM_ADD, &g_nid);
+}
+static void tray_remove(void) { if (g_trayAdded) { Shell_NotifyIconW(NIM_DELETE, &g_nid); g_trayAdded = FALSE; } }
+static void tray_restore(HWND h) { ShowWindow(h, SW_SHOW); ShowWindow(h, SW_RESTORE); SetForegroundWindow(h); }
+static void tray_menu(HWND h) {
+    HMENU m = CreatePopupMenu();
+    AppendMenuW(m, MF_STRING, IM_TRAY_SHOW, L"Show Virtual Specs");
+    AppendMenuW(m, MF_STRING, IM_TRAY_QUIT, L"Quit");
+    SetMenuDefaultItem(m, IM_TRAY_SHOW, FALSE);
+    POINT pt; GetCursorPos(&pt);
+    SetForegroundWindow(h); // required so the menu closes when clicking elsewhere
+    TrackPopupMenu(m, TPM_RIGHTBUTTON, pt.x, pt.y, 0, h, NULL);
+    PostMessageW(h, WM_NULL, 0, 0);
+    DestroyMenu(m);
+}
+
+// =====================================================================================
 // main window
 // =====================================================================================
 static void refresh_status(void) {
@@ -402,12 +432,23 @@ static LRESULT CALLBACK WP(HWND h, UINT m, WPARAM w, LPARAM l) {
         else if (LOWORD(w) == ID_UPD) CreateThread(NULL, 0, update_thread, (LPVOID)(UINT_PTR)TRUE, 0, NULL);
         else if (LOWORD(w) == ID_WA) open_whatsapp();
         else if (LOWORD(w) == ID_CREDIT && HIWORD(w) == STN_CLICKED) ShellExecuteW(NULL, L"open", CREDIT_URL, NULL, NULL, SW_SHOWNORMAL);
+        else if (LOWORD(w) == IM_TRAY_SHOW) tray_restore(h);
+        else if (LOWORD(w) == IM_TRAY_QUIT) DestroyWindow(h);
         else if (LOWORD(w) >= IM_THEME0 && LOWORD(w) < IM_THEME0+NTHEMES) set_theme(LOWORD(w)-IM_THEME0);
         else if (LOWORD(w) >= IM_LANG0 && LOWORD(w) < IM_LANG0+NLANG) set_lang(LOWORD(w)-IM_LANG0);
         return 0;
     case WM_TIMER: refresh_status(); return 0;
-    case WM_DESTROY: apply_specs(); g_s->enabled = 0; if (g_rem) g_rem(); PostQuitMessage(0); return 0;
+    case WM_CLOSE: // X button / Alt+F4: hide to the tray instead of exiting (quit via the tray menu)
+        if (!g_trayAdded) tray_add(h);
+        if (g_trayAdded) { save_settings(); ShowWindow(h, SW_HIDE); return 0; }
+        break; // tray unavailable: fall through to a normal close so the app is never unreachable
+    case WM_TRAY:
+        if (l == WM_LBUTTONUP || l == WM_LBUTTONDBLCLK) tray_restore(h);
+        else if (l == WM_RBUTTONUP || l == WM_CONTEXTMENU) tray_menu(h);
+        return 0;
+    case WM_DESTROY: tray_remove(); apply_specs(); g_s->enabled = 0; if (g_rem) g_rem(); PostQuitMessage(0); return 0;
     }
+    if (g_wmTaskbarCreated && m == g_wmTaskbarCreated && g_trayAdded) { g_trayAdded = FALSE; tray_add(h); } // explorer restarted
     return DefWindowProcW(h, m, w, l);
 }
 
@@ -448,6 +489,7 @@ int WINAPI wWinMain(HINSTANCE hi, HINSTANCE p, LPWSTR cmd, int show) {
     WNDCLASSW wc = {0}; wc.lpfnWndProc = WP; wc.hInstance = hi; wc.lpszClassName = L"VirtualSpecsWnd";
     wc.hCursor = LoadCursorW(NULL, IDC_ARROW); wc.hbrBackground = NULL;
     RegisterClassW(&wc);
+    g_wmTaskbarCreated = RegisterWindowMessageW(L"TaskbarCreated");
     DWORD ex = LANG_RTL[g_lang] ? WS_EX_LAYOUTRTL : 0;
     HWND h = CreateWindowExW(ex, L"VirtualSpecsWnd", APP_TITLE, WS_OVERLAPPED|WS_CAPTION|WS_SYSMENU|WS_MINIMIZEBOX,
                               CW_USEDEFAULT, CW_USEDEFAULT, 392, 456, NULL, NULL, hi, NULL);

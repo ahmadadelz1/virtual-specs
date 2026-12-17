@@ -1,5 +1,8 @@
 # Virtual Specs - changelog
 
+## Unreleased
+- Closing the window now hides Virtual Specs to the system tray instead of exiting. Click the tray icon to restore it; right-click it for "Show Virtual Specs" / "Quit".
+
 ## 0.4.1
 - Fixed the cramped button row and overlapping status/hint text (wider window, smaller font on the three small buttons).
 - The GPU name and VRAM now also reach apps that read them through `nvidia-smi` (the 3D scanner launcher does).
